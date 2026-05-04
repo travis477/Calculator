@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LumeDesk Revenue Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0F1923; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+  .calc { width: 100%; max-width: 680px; background: #0F1923; border-radius: 16px; padding: 2.5rem 2rem; }
+  .calc-heading { font-size: 26px; font-weight: 500; color: #E8E2D6; letter-spacing: -0.02em; margin: 0 0 6px; line-height: 1.25; }
+  .calc-heading span { color: #C9A96E; }
+  .calc-sub { font-size: 14px; color: #9B9B8E; margin: 0 0 2.25rem; line-height: 1.65; }
+  .slider-block { margin-bottom: 1.75rem; }
+  .slider-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .slider-label { font-size: 13px; color: #9B9B8E; }
+  .slider-val { font-size: 30px; font-weight: 500; color: #C9A96E; letter-spacing: -0.02em; }
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #1C2B3A;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #C9A96E;
+    cursor: pointer;
+    border: 2px solid #0F1923;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #C9A96E;
+    cursor: pointer;
+    border: 2px solid #0F1923;
+  }
+  input[type=range]::-webkit-slider-runnable-track { background: #1C2B3A; border-radius: 2px; }
+  .slider-range { display: flex; justify-content: space-between; margin-top: 8px; }
+  .slider-range span { font-size: 11px; color: #4a4a44; }
+  .divider { border: none; border-top: 0.5px solid #1C2B3A; margin: 0.5rem 0 2rem; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 1.75rem; }
+  .card { background: #1C2B3A; border-radius: 10px; border-top: 3px solid #C9A96E; padding: 1.1rem 1rem; }
+  .card-val { font-size: 20px; font-weight: 500; color: #C9A96E; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .card-label { font-size: 11px; color: #9B9B8E; line-height: 1.5; }
+  .cta { display: block; width: 100%; padding: 15px; background: #C9A96E; color: #0F1923; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; text-align: center; margin-bottom: 1rem; letter-spacing: 0.01em; transition: background 0.15s; }
+  .cta:hover { background: #E8C98A; }
+  .disclaimer { font-size: 11px; color: #4a4a44; text-align: center; line-height: 1.6; }
+  @media (max-width: 480px) {
+    .calc { padding: 1.75rem 1.25rem; }
+    .cards { grid-template-columns: 1fr; }
+    .calc-heading { font-size: 22px; }
+    .slider-val { font-size: 26px; }
+    .card-val { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="calc">
+
+  <p class="calc-heading">See what Maya could be <span>making you</span></p>
+  <p class="calc-sub">Two numbers is all it takes. Drag the sliders and watch your recovered revenue add up.</p>
+
+  <div class="slider-block">
+    <div class="slider-top">
+      <span class="slider-label">Missed calls per month</span>
+      <span class="slider-val" id="calls-val">30</span>
+    </div>
+    <input type="range" min="5" max="200" step="1" value="30" id="calls-slider">
+    <div class="slider-range"><span>5</span><span>200</span></div>
+  </div>
+
+  <div class="slider-block">
+    <div class="slider-top">
+      <span class="slider-label">Average service value</span>
+      <span class="slider-val" id="service-val">$250</span>
+    </div>
+    <input type="range" min="50" max="1000" step="10" value="250" id="service-slider">
+    <div class="slider-range"><span>$50</span><span>$1,000</span></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-val" id="monthly-out">$7,500</div>
+      <div class="card-label">Recovered revenue per month</div>
+    </div>
+    <div class="card">
+      <div class="card-val" id="yearly-out">$90,000</div>
+      <div class="card-label">Recovered revenue per year</div>
+    </div>
+    <div class="card">
+      <div class="card-val" id="payback-out">1.2 days</div>
+      <div class="card-label">LumeDesk pays for itself in</div>
+    </div>
+  </div>
+
+  <button class="cta" onclick="window.top.location.href='https://lumedeskai.com#demo'">Start recovering this revenue</button>
+  <p class="disclaimer">Estimates based on average med spa booking conversion rates. Actual results vary.</p>
+
+</div>
+
+<script>
+  const callsSlider = document.getElementById('calls-slider');
+  const serviceSlider = document.getElementById('service-slider');
+  const callsVal = document.getElementById('calls-val');
+  const serviceVal = document.getElementById('service-val');
+  const monthlyOut = document.getElementById('monthly-out');
+  const yearlyOut = document.getElementById('yearly-out');
+  const paybackOut = document.getElementById('payback-out');
+  const PLAN_COST = 297;
+
+  function fmt(n) {
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  function calc() {
+    const calls = parseInt(callsSlider.value);
+    const service = parseInt(serviceSlider.value);
+    callsVal.textContent = calls;
+    serviceVal.textContent = '$' + service;
+    const monthly = calls * service;
+    const yearly = monthly * 12;
+    const paybackDays = PLAN_COST / monthly * 30;
+    monthlyOut.textContent = fmt(monthly);
+    yearlyOut.textContent = fmt(yearly);
+    paybackOut.textContent = paybackDays < 1
+      ? 'Less than 1 day'
+      : (Math.round(paybackDays * 10) / 10) + ' days';
+  }
+
+  callsSlider.addEventListener('input', calc);
+  serviceSlider.addEventListener('input', calc);
+  calc();
+</script>
+</body>
+</html>
